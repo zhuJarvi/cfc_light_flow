@@ -5,7 +5,6 @@ import sys
 from pathlib import Path
 
 import torch
-from torch.cuda.amp import GradScaler
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
@@ -40,7 +39,7 @@ def main() -> None:
 
     model = CFCLightFlow(**cfg["model"]).to(device)
     optimizer = torch.optim.AdamW(model.parameters(), lr=cfg["train"]["lr"])
-    scaler = GradScaler(enabled=cfg["train"]["amp"] and device.type == "cuda")
+    scaler = torch.amp.GradScaler(device=device.type, enabled=cfg["train"]["amp"] and device.type == "cuda")
 
     start_epoch = 1
     if args.resume:
@@ -60,4 +59,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-

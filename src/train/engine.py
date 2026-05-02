@@ -4,7 +4,6 @@ from pathlib import Path
 from typing import Dict, Optional, Tuple
 
 import torch
-from torch.cuda.amp import GradScaler, autocast
 
 from src.losses import flow_loss
 
@@ -14,7 +13,7 @@ def _step(
     batch: Dict[str, torch.Tensor],
     cfg: Dict,
     optimizer: Optional[torch.optim.Optimizer],
-    scaler: Optional[GradScaler],
+    scaler: Optional[torch.amp.GradScaler],
     device: torch.device,
 ) -> Tuple[float, float]:
     frames = batch["frames"].to(device)
@@ -25,7 +24,7 @@ def _step(
         valid_mask = valid_mask.to(device)
     use_amp = cfg["train"]["amp"] and device.type == "cuda"
 
-    with autocast(enabled=use_amp):
+    with torch.amp.autocast(device_type=device.type, enabled=use_amp):
         pred_flow = model(frames, delta_t)
         loss, stats = flow_loss(pred_flow, gt_flow, cfg, valid_mask=valid_mask)
 
@@ -48,7 +47,7 @@ def run_epoch(
     cfg: Dict,
     device: torch.device,
     optimizer: torch.optim.Optimizer,
-    scaler: Optional[GradScaler],
+    scaler: Optional[torch.amp.GradScaler],
 ) -> Dict[str, float]:
     model.train()
     loss_meter = 0.0
