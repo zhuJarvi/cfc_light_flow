@@ -1,0 +1,42 @@
+seed: 42
+
+model:
+  backbone_name: tiny_vit_5m_224
+  pretrained_backbone: false
+  use_timm: true
+  temporal_hidden_dim: 128
+  feature_scale: "1/8"
+
+dataset:
+  type: folder
+  root: /path/to/your/flow_dataset
+  train_split: train
+  val_split: val
+  frames: 4
+  image_size: [256, 256]
+  flow_ext: ".pt"     # 支持 .pt 或 .npy
+  delta_t: 1.0        # 也可以是列表，例如 [1.0, 0.8, 1.2, 1.0]
+  num_workers: 4
+
+loss:
+  smoothness_weight: 0.01
+
+train:
+  device: auto
+  epochs: 20
+  batch_size: 4
+  lr: 0.0005
+  amp: true
+  log_interval: 1
+  checkpoint_dir: results/checkpoints
+
+eval:
+  max_batches: 10
+
+infer:
+  output_dir: results/infer
+  max_batches: 2
+
+experiment:
+  hidden_dims: [128, 256]
+  dt_jitter: [1.0, 0.75, 0.5]

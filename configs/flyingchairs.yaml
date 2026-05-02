@@ -1,0 +1,40 @@
+seed: 42
+
+model:
+  backbone_name: tiny_vit_5m_224
+  pretrained_backbone: false
+  use_timm: true
+  temporal_hidden_dim: 128
+  feature_scale: "1/8"
+
+dataset:
+  type: flyingchairs
+  root: /kaggle/input/datasets/craljimenez/flyingchairs/FlyingChairs_release
+  split_file: /kaggle/working/FlyingChairs_train_val.txt   # 可留空，默认尝试 root/FlyingChairs_train_val.txt
+  frames: 2
+  image_size: [512, 384]
+  delta_t: [1.0, 1.0]
+  num_workers: 4
+
+loss:
+  smoothness_weight: 0.01
+
+train:
+  device: auto
+  epochs: 30
+  batch_size: 4
+  lr: 0.0002
+  amp: true
+  log_interval: 1
+  checkpoint_dir: results/flyingchairs/checkpoints
+
+eval:
+  max_batches: 20
+
+infer:
+  output_dir: results/flyingchairs/infer
+  max_batches: 2
+
+experiment:
+  hidden_dims: [128, 256]
+  dt_jitter: [1.0, 0.75, 0.5]
